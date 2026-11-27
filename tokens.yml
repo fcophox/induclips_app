@@ -29,7 +29,7 @@
 base:
   # Superficies
   colors.background.dark: "#191919"
-  colors.background.light: "#ffffff"
+  colors.background.light: "#f9fafb"
   colors.foreground.dark: "#fafafa"
   colors.foreground.light: "#0a0a0a"
   colors.card.dark: "#171717"

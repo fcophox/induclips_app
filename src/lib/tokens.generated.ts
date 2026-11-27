@@ -23,7 +23,7 @@ export const SHARED_TOKENS = {
 
 /** Tokens del tema claro — el tema por defecto del CMS. */
 export const LIGHT_TOKENS = {
-  "--background": "#ffffff",
+  "--background": "#f9fafb",
   "--foreground": "#0a0a0a",
   "--card": "#ffffff",
   "--card-foreground": "#0a0a0a",
