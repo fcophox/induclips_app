@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BarChart3, CirclePlay, ShieldCheck } from "lucide-react";
+import { ArrowRight, BarChart3, ChevronDown, CirclePlay, ShieldCheck } from "lucide-react";
 
 import { homeFor, ROLE_LABEL } from "@/components/indulearn/shells";
 import { Avatar, BrandBadge, Field, Logo, LogoLoader } from "@/components/indulearn/ui";
@@ -29,6 +29,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isRecovering, setIsRecovering] = useState(false);
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const demoPanelId = useId();
 
   // Con un perfil ya elegido no tiene sentido volver a pedir acceso.
   useEffect(() => {
@@ -124,38 +126,60 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-8">
-            <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setIsDemoOpen((value) => !value)}
+              aria-expanded={isDemoOpen}
+              aria-controls={demoPanelId}
+              className="group flex w-full items-center gap-3 rounded-lg py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
               <span className="h-px flex-1 bg-border" />
-              Perfiles demo
+              <span className="flex items-center gap-1.5">
+                Perfiles demo
+                <ChevronDown
+                  className="size-3.5 transition-transform duration-200 ease-out group-aria-expanded:rotate-180 motion-reduce:transition-none"
+                  aria-hidden
+                />
+              </span>
               <span className="h-px flex-1 bg-border" />
+            </button>
+            {/* grid-rows 0fr → 1fr anima la altura real del contenido sin medirlo. */}
+            <div
+              id={demoPanelId}
+              data-open={isDemoOpen}
+              inert={!isDemoOpen}
+              className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none"
+            >
+              <div className="overflow-hidden">
+                <ul className="mt-4 flex flex-col gap-2">
+                  {demoProfiles.map((profile) => (
+                    <li key={profile.id}>
+                      <button
+                        type="button"
+                        onClick={() => enter(profile)}
+                        className="group flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left outline-none transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >
+                        <Avatar name={profile.name} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-foreground">{profile.name}</span>
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                            {ROLE_LABEL[profile.role]}
+                            {profile.role === "collaborator" &&
+                              state.brands
+                                .filter((brand) => profile.brandIds.includes(brand.id))
+                                .map((brand) => <BrandBadge key={brand.id} brand={brand} />)}
+                          </span>
+                        </span>
+                        <ArrowRight
+                          className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                          aria-hidden
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <ul className="mt-4 flex flex-col gap-2">
-              {demoProfiles.map((profile) => (
-                <li key={profile.id}>
-                  <button
-                    type="button"
-                    onClick={() => enter(profile)}
-                    className="group flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left outline-none transition-colors hover:border-primary/50 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    <Avatar name={profile.name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-foreground">{profile.name}</span>
-                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        {ROLE_LABEL[profile.role]}
-                        {profile.role === "collaborator" &&
-                          state.brands
-                            .filter((brand) => profile.brandIds.includes(brand.id))
-                            .map((brand) => <BrandBadge key={brand.id} brand={brand} />)}
-                      </span>
-                    </span>
-                    <ArrowRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden
-                    />
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
